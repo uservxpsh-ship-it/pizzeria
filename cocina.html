@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cocina</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:black;
+color:white;
+text-align:center;
+margin:0;
+}
+
+h1{
+padding:20px;
+}
+
+.pedido{
+background:#222;
+padding:20px;
+margin:20px;
+border-radius:10px;
+font-size:18px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>👨‍🍳 PEDIDOS EN COCINA</h1>
+
+<div id="contenedor"></div>
+
+<script>
+
+function mostrarPedidos(){
+
+let cont=document.getElementById("contenedor");
+
+let pedidos=JSON.parse(localStorage.getItem("pedidos"));
+
+if(!pedidos){
+cont.innerHTML="<h2>No hay pedidos</h2>";
+return;
+}
+
+cont.innerHTML="";
+
+pedidos.forEach(p=>{
+
+let div=document.createElement("div");
+
+div.className="pedido";
+
+let html="<h2>Pedido #"+p.numero+"</h2>";
+
+p.items.forEach(item=>{
+
+html+="<p>"+item.cantidad+" x "+item.nombre+" - $"+item.precio+"</p>";
+
+});
+
+div.innerHTML=html;
+
+cont.appendChild(div);
+
+});
+
+}
+
+mostrarPedidos();
+
+setInterval(mostrarPedidos,1000);
+
+</script>
+
+</body>
+</html>

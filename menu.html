@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<title>🍕 Sistema de Pedidos</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+display:flex;
+height:100vh;
+}
+
+.menu{
+width:70%;
+padding:20px;
+overflow:auto;
+}
+
+.pedido{
+width:30%;
+background:#f5f5f5;
+padding:20px;
+}
+
+.botones{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+}
+
+.boton{
+background:white;
+padding:15px;
+border-radius:10px;
+cursor:pointer;
+text-align:center;
+box-shadow:0 3px 6px rgba(0,0,0,0.2);
+}
+
+.productos{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+margin-top:20px;
+}
+
+.prod{
+background:white;
+padding:10px;
+border-radius:10px;
+cursor:pointer;
+text-align:center;
+box-shadow:0 2px 4px rgba(0,0,0,0.2);
+}
+
+button{
+width:100%;
+padding:10px;
+margin-top:10px;
+font-size:16px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="menu">
+
+<h1>🍕 MENÚ</h1>
+
+<div class="botones">
+
+<div class="boton" onclick="mostrar('grandes_trad')">🍕 Grandes Tradicionales</div>
+<div class="boton" onclick="mostrar('grandes_esp')">🍕 Grandes Especialidad</div>
+<div class="boton" onclick="mostrar('personales_trad')">🍕 Personales Tradicional</div>
+<div class="boton" onclick="mostrar('personales_esp')">🍕 Personales Especialidad</div>
+<div class="boton" onclick="mostrar('calzone')">🥟 Calzone</div>
+<div class="boton" onclick="mostrar('entradas')">🍟 Entradas</div>
+<div class="boton" onclick="mostrar('bebidas')">🥤 Bebidas Naturales</div>
+<div class="boton" onclick="mostrar('licuados')">🥛 Licuados</div>
+<div class="boton" onclick="mostrar('cafe')">☕ Café</div>
+<div class="boton" onclick="mostrar('extras')">➕ Extras</div>
+<div class="boton" onclick="mostrar('envasadas')">🥤 Bebidas Envasadas</div>
+<div class="boton" onclick="mostrar('frozen')">🧊 Frozen</div>
+<div class="boton" onclick="mostrar('frappes')">🧋 Frappes</div>
+<div class="boton" onclick="mostrar('postres')">🍰 Postres</div>
+<div class="boton" onclick="mostrar('combos')">🍕 Combos</div>
+
+</div>
+
+<div id="productos" class="productos"></div>
+
+</div>
+
+<div class="pedido">
+
+<h2>🧾 Pedido</h2>
+
+<ul id="listaPedido"></ul>
+
+<button onclick="enviar()">👨‍🍳 Enviar a cocina</button>
+<button onclick="limpiar()">🗑 Limpiar</button>
+<button onclick="location.href='cocina.html'">📺 Ver cocina</button>
+
+</div>
+
+<script>
+
+let pedido=[];
+
+const productos={
+
+grandes_trad:[
+["Jamón",8.99],
+["Pepperoni",8.99],
+["Vegetales",8.99],
+["Jalapeños",8.99],
+["3 carnes",11.50],
+["Pollo",10.99],
+["Hongos",9.99],
+["Carne",9.99],
+["Salchicha italiana",10.49]
+],
+
+grandes_esp:[
+["Jamón clásica",9.49],
+["Hawaiana",11.49],
+["Queso",11.99],
+["Bacon cheese",12.49],
+["Mixta",12.49],
+["De la casa",15.99],
+["Chimichori",12.49],
+["Birriata",13.99],
+["Camaronera",15.49],
+["Chicken bbq",13.49],
+["4 quesos",14.99],
+["Italian chipotle",13.99],
+["Chicken buffalo",12.99],
+["Alfredo Marino",16.99],
+["Rústica picante",10.99],
+["Peppermush",10.99]
+],
+
+personales_trad:[
+["Jamón",3.25],
+["Pepperoni",3.25],
+["Vegetales",3.25],
+["Jalapeños",3.25],
+["3 carnes",3.99],
+["Pollo",3.75],
+["Hongos",3.75],
+["Carne",3.49],
+["Salchicha italiana",3.49]
+],
+
+personales_esp:[
+["Jamón clásica",3.49],
+["Hawaiana",3.99],
+["Queso",3.99],
+["Bacon cheese",4.25],
+["Mixta",4.49],
+["De la casa",4.99],
+["Chimichori",4.49],
+["Birriata",4.99],
+["Camaronera",4.99],
+["Chicken bbq",4.49],
+["4 quesos",4.49],
+["Italian chipotle",4.49],
+["Chicken buffalo",4.49],
+["Alfredo Marino",5.49],
+["Rústica picante",3.75],
+["Peppermush",4.49]
+],
+
+calzone:[
+["Jamón",3.25],
+["Pepperoni",3.25],
+["Vegetales",3.25],
+["Jalapeños",3.25],
+["Carne",3.49],
+["3 carnes",3.75],
+["Chimichori",3.75],
+["Mixta",3.99],
+["De la casa",4.25],
+["Hongos",3.49],
+["Bacon cheese",3.75],
+["Pollo",3.49],
+["Peppermush",3.75],
+["Rústica picante",3.49],
+["Salchicha italiana",3.49]
+],
+
+entradas:[
+["Pan con ajo",3],
+["Nuditos tradicionales",1.75],
+["Nuditos con salsa",2.25],
+["Nuditos mixtos",2.75],
+["Nuditos con queso",2.25],
+["Nuditos extra queso",2.99],
+["Nuditos parmesano",3.25],
+["Nuditos parmihongos",3.50],
+["Canastitas de puerco",3.75],
+["Canastitas de peperoni",3.50],
+["Nachos clásicos",3.50],
+["Nachos fiesta",3.99],
+["Chimipan",3.99],
+["Mozzaburrito",3.49]
+],
+
+bebidas:[
+["Pichel fresco natural",3.99],
+["Pichel te limón",3.99],
+["Pichel te durazno",3.99],
+["Fresco natural",0.99],
+["Te durazno",1.49],
+["Te limón",1.49],
+["Limonada",1.99],
+["Fresada",1.99],
+["Hierbabuena",1.99],
+["Piñanada",1.99],
+["Coconada",1.99],
+["Sandinada",1.99],
+["Limonberry",2.49]
+],
+
+licuados:[
+["Banana con leche",1.99],
+["Fresa con leche",1.99],
+["Oreo con leche",1.99]
+],
+
+cafe:[
+["Café",0.99]
+],
+
+extras:[
+["Leche extra",0.50],
+["Caramel macchiato",0.75]
+],
+
+envasadas:[
+["Botella de agua",0.85],
+["Soda lata",1.00],
+["Soda vidrio",1.00],
+["Jugo del valle",0.75],
+["Coca 2.5",2.99],
+["Coca 1.5",1.99],
+["Horchata",1.99]
+],
+
+frozen:[
+["Frozen sandía",3.49],
+["Frozen fresa",3.49],
+["Frozen frutos rojos",3.49],
+["Frozen piña",3.49]
+],
+
+frappes:[
+["Moca",3.49],
+["Oreo",3.49],
+["Vainilla francesa",3.49],
+["Caramelo",3.49],
+["Nutella",3.99],
+["Pink shake",3.49],
+["Creamy coffee",3.49]
+],
+
+postres:[
+["Pastel chocolate",3.50],
+["Flan queso",3.50],
+["Cheesecake frutos rojos",3.50],
+["Choco flan",3.50],
+["Brownie",2.50],
+["Tres leches",3.50]
+],
+
+combos:[
+["Combo Codo",5.99],
+["Combo Buena onda",7.25],
+["Combo Chero",10.25],
+["Combo Cachimbon",14.49],
+["Combo Cabuda",16.99],
+["Combo El balde",16.99],
+["Combo Achis",18.49],
+["Combo Fufurufo",21.24],
+["Combo Dendioy",21.99],
+["Combo Utualito",23.25],
+["Combo Quiubo",30.49]
+]
+
+};
+
+function mostrar(cat){
+
+let cont=document.getElementById("productos");
+
+cont.innerHTML="";
+
+productos[cat].forEach(p=>{
+
+let div=document.createElement("div");
+
+div.className="prod";
+
+div.innerHTML=p[0]+"<br>$"+p[1];
+
+div.onclick=function(){agregar(p[0],p[1]);};
+
+cont.appendChild(div);
+
+});
+
+}
+
+function agregar(nombre,precio){
+
+let item=pedido.find(p=>p.nombre===nombre);
+
+if(item){item.cantidad++;}
+
+else{
+
+pedido.push({
+nombre:nombre,
+precio:precio,
+cantidad:1
+});
+
+}
+
+actualizar();
+
+}
+
+function actualizar(){
+
+let lista=document.getElementById("listaPedido");
+
+lista.innerHTML="";
+
+let total=0;
+
+pedido.forEach(p=>{
+
+let subtotal=p.precio*p.cantidad;
+
+let li=document.createElement("li");
+
+li.textContent=p.cantidad+" x "+p.nombre+" - $"+subtotal.toFixed(2);
+
+lista.appendChild(li);
+
+total+=subtotal;
+
+});
+
+let li=document.createElement("li");
+
+li.innerHTML="<b>Total $"+total.toFixed(2)+"</b>";
+
+lista.appendChild(li);
+
+}
+
+function limpiar(){
+
+pedido=[];
+
+actualizar();
+
+}
+
+function enviar(){
+
+if(pedido.length==0){
+alert("⚠️ No hay productos");
+return;
+}
+
+let pedidos=JSON.parse(localStorage.getItem("pedidos"))||[];
+
+// COPIA DEL PEDIDO
+let copiaPedido = JSON.parse(JSON.stringify(pedido));
+
+pedidos.push({
+numero:pedidos.length+1,
+items:copiaPedido
+});
+
+localStorage.setItem("pedidos",JSON.stringify(pedidos));
+
+pedido=[];
+
+actualizar();
+
+alert("👨‍🍳 Pedido enviado a cocina");
+
+}
+
+
+</script>
+
+</body>
+</html>
