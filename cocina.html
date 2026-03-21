@@ -57,7 +57,10 @@ let div=document.createElement("div");
 
 div.className="pedido";
 
-let html="<h2>Pedido #"+p.numero+"</h2>";
+let html = `
+<h2>Pedido #${p.numero}</h2>
+<button onclick="eliminarPedido(${p.numero})">❌ Eliminar</button>
+`;
 
 p.items.forEach(item=>{
 
@@ -77,6 +80,17 @@ mostrarPedidos();
 
 setInterval(mostrarPedidos,1000);
 
+  function eliminarPedido(numero){
+
+let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
+
+pedidos = pedidos.filter(p => p.numero !== numero);
+
+localStorage.setItem("pedidos", JSON.stringify(pedidos));
+
+mostrarPedidos();
+
+}
 </script>
 
 </body>
